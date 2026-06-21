@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>STAMCO Scoring Tool</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 20px;
+    background: #f6f7f9;
+  }
+
+  h2 { margin-top: 0; }
+
+  .card {
+    background: #fff;
+    padding: 16px;
+    margin-bottom: 16px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+
+  .item {
+    margin: 8px 0;
+    line-height: 1.4;
+  }
+
+  label { cursor: pointer; }
+
+  .output {
+    font-size: 20px;
+    font-weight: bold;
+    background: #eef3ff;
+    padding: 12px;
+    border-radius: 8px;
+  }
+
+  button {
+    padding: 10px 14px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  .small {
+    font-size: 13px;
+    color: #555;
+  }
+</style>
+</head>
+
+<body>
+
+<h2>STAMCO Classification Tool</h2>
+
+<div class="card">
+  <h3>STAM Locations</h3>
+
+  <div class="item">
+    <label><input type="checkbox" id="S1">
+      <b>S1:</b> Difficult anterior area (anterior epitympanic space / supratubal recess)
+    </label>
+  </div>
+
+  <div class="item">
+    <label><input type="checkbox" id="S2">
+      <b>S2:</b> Difficult posterior area (sinus tympani)
+    </label>
+  </div>
+
+  <div class="item">
+    <label><input type="checkbox" id="T">
+      <b>T:</b> Tympanic cavity
+    </label>
+  </div>
+
+  <div class="item">
+    <label><input type="checkbox" id="A">
+      <b>A:</b> Attic / epitympanic space
+    </label>
+  </div>
+
+  <div class="item">
+    <label><input type="checkbox" id="M">
+      <b>M:</b> Mastoid & antrum
+    </label>
+  </div>
+
+  <div class="small">
+    Rules: S1 or S2 automatically classifies as STAM3.
+  </div>
+</div>
+
+<div class="card">
+  <h3>Complications (C)</h3>
+
+  <div class="item">
+    <label><input type="radio" name="C" value="Cn" checked>
+      <b>Cn:</b> No complication
+    </label>
+  </div>
+
+  <div class="item">
+    <label><input type="radio" name="C" value="C1">
+      <b>C1:</b> Extracranial complication
+    </label>
+  </div>
+
+  <div class="item">
+    <label><input type="radio" name="C" value="C2">
+      <b>C2:</b> Intracranial complication
+    </label>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Ossicles (O)</h3>
+
+  <div class="item">
+    <label><input type="radio" name="O" value="On" checked>
+      <b>On:</b> No ossicles missing or destroyed (intact ossicular chain)
+    </label>
+  </div>
+
+  <div class="item">
+    <label><input type="radio" name="O" value="O1">
+      <b>O1:</b> One ossicle missing or destroyed (malleus present, stapes present,
+      incus missing or partially destroyed)
+    </label>
+  </div>
+
+  <div class="item">
+    <label><input type="radio" name="O" value="O2">
+      <b>O2:</b> Two ossicles missing or destroyed (malleus present, incus missing/partially destroyed,
+      stapes suprastructure destroyed)
+    </label>
+  </div>
+
+  <div class="item">
+    <label><input type="radio" name="O" value="O3">
+      <b>O3:</b> Three ossicles missing or any situation with a fixed stapes footplate
+    </label>
+  </div>
+
+  <div class="item">
+    <label><input type="radio" name="O" value="Ox">
+      <b>Ox:</b> Unknown status of the ossicles
+    </label>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Result</h3>
+  <div id="output" class="output">—</div>
+  <button onclick="copyResult()">Copy to clipboard</button>
+</div>
+
+<script>
+function getLocations() {
+  return ["S1","S2","T","A","M"].filter(id =>
+    document.getElementById(id).checked
+  );
+}
+
+function computeSTAM(locations) {
+  const hasS = locations.includes("S1") || locations.includes("S2");
+  const count = locations.length;
+
+  if (count === 0) return "STAM0";
+  if (hasS) return "STAM3";
+  if (count >= 3) return "STAM3";
+  if (count === 2) return "STAM2";
+  return "STAM1";
+}
+
+function getRadio(name) {
+  return document.querySelector(`input[name="${name}"]:checked`).value;
+}
+
+function update() {
+  const locations = getLocations();
+  const stam = computeSTAM(locations);
+  const c = getRadio("C");
+  const o = getRadio("O");
+
+  const result = `${stam} ${c} ${o}`;
+  document.getElementById("output").textContent = result;
+
+  return result;
+}
+
+function copyResult() {
+  const text = update();
+  navigator.clipboard.writeText(text);
+}
+
+document.querySelectorAll("input").forEach(el => {
+  el.addEventListener("change", update);
+});
+
+update();
+</script>
+
+</body>
+</html>
